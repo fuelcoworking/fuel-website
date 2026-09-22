@@ -32,7 +32,7 @@ const workspaces: {
   },
   {
     title: "Private Office",
-    price: "$600/month",
+    price: "$800/month",
     image: "/images/workspaces/private-office.png",
     description:
       "For those that want privacy inside of a coworking environment. Fully lockable and private.",
