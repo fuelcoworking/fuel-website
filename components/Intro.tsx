@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Intro() {
   return (
     <section className="bg-cream px-6 py-8 lg:px-10 lg:py-10 xl:px-12">
@@ -12,7 +14,11 @@ export default function Intro() {
             From solo founders and freelancers to early-stage startup teams, our
             hot desks, dedicated desks, private offices, and memberships are built
             for people building something. Start at $100 a month, or try a day
-            free.
+            free.{" "}
+            <Link href="/startup-coworking-spokane" className="text-primary underline-offset-4 hover:underline">
+              See how FUEL works for startups
+            </Link>
+            .
           </p>
           <p className="font-body text-[15px] leading-relaxed text-dark">
             Our meeting and event spaces bring Spokane&apos;s startup community

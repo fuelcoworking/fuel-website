@@ -36,7 +36,7 @@ const workspaces: {
     image: "/images/workspaces/private-office.png",
     description:
       "For those that want privacy inside of a coworking environment. Fully lockable and private.",
-    cta: { label: "Join the waitlist", href: "/waitlist" },
+    cta: { label: "About private offices", href: "/private-offices-spokane" },
   },
 ];
 
