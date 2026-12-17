@@ -4,6 +4,7 @@ import {
   footerNavColumnTwo,
   legalLinks,
 } from "@/lib/site-links";
+import { BUSINESS, HOURS } from "@/lib/site-config";
 
 function FooterNavLink({
   href,
@@ -75,7 +76,19 @@ export default function Footer() {
           </nav>
         </div>
 
-        <div className="mt-20 flex flex-col gap-4 border-t border-cream/10 pt-8 sm:flex-row sm:items-center sm:justify-between lg:mt-28">
+        <address className="font-body mt-16 not-italic text-sm leading-relaxed text-cream/60 md:text-[15px] lg:mt-20">
+          {BUSINESS.name}: coworking space in downtown Spokane
+          <br />
+          {BUSINESS.streetAddress}, {BUSINESS.city}, {BUSINESS.region} {BUSINESS.postalCode}
+          <br />
+          {HOURS.map((h) => h.label).join(" · ")}
+          <br />
+          <a href={`mailto:${BUSINESS.email}`} className="hover:text-cream">
+            {BUSINESS.email}
+          </a>
+        </address>
+
+        <div className="mt-10 flex flex-col gap-4 border-t border-cream/10 pt-8 sm:flex-row sm:items-center sm:justify-between lg:mt-28">
           <nav className="flex flex-wrap items-center gap-x-6 gap-y-2">
             {legalLinks.map((link) => (
               <Link

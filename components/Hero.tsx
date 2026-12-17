@@ -40,11 +40,14 @@ export default function Hero() {
 
       <div className="absolute inset-0 z-10 mx-auto flex h-full max-w-site flex-col justify-between px-6 pb-8 pt-20 lg:px-10 lg:pb-10 xl:px-12">
         <h1 className="max-w-3xl font-display text-[clamp(2.75rem,8vw,6.75rem)] font-normal lowercase leading-[1.1] tracking-normal text-white">
-          <span className="block">
+          <span className="sr-only">
+            Your coworking space in downtown Spokane for startups and entrepreneurs
+          </span>
+          <span className="block" aria-hidden>
             Your{" "}
             <span ref={typedRef} className="text-primary [&_.typed-cursor]:text-white" />
           </span>
-          <span className="block">in spokane</span>
+          <span className="block" aria-hidden>in spokane</span>
         </h1>
 
         <Link

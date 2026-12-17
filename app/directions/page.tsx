@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
+
+export const metadata: Metadata = {
+  title: "Directions to FUEL Coworking, 809 W Main Ave",
+  description: "How to find FUEL Coworking at 809 W Main Ave, Suite 212, in downtown Spokane.",
+  robots: { index: false, follow: true },
+};
 import Link from "next/link";
 
 export default function DirectionsPage() {
@@ -6,7 +13,7 @@ export default function DirectionsPage() {
     <LegalPage title="Finding FUEL from the street">
       <p>
         Step-by-step directions for entering FUEL Coworking from the street will
-        be added here soon — including building access, suite location, and
+        be added here soon, including building access, suite location, and
         what to look for when you arrive at 809 W Main Ave.
       </p>
       <p>
