@@ -4,7 +4,8 @@ import Footer from "@/components/Footer";
 import WaitlistForm from "@/components/WaitlistForm";
 
 export const metadata: Metadata = {
-  title: "Private Office Waitlist | FUEL Coworking",
+  title: { absolute: "Private Office Waitlist, Downtown Spokane | FUEL Coworking" },
+  alternates: { canonical: "/waitlist" },
   description:
     "Join the waitlist for a private, lockable office at FUEL Coworking in downtown Spokane. We'll reach out as soon as a space opens up.",
 };

@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Cookie Policy",
+  alternates: { canonical: "/cookies" },
+};
+
 import LegalPage from "@/components/LegalPage";
 import Link from "next/link";
 

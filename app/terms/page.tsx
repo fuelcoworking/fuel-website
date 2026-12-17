@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Terms of Service",
+  alternates: { canonical: "/terms" },
+};
+
 import LegalPage from "@/components/LegalPage";
 
 export default function TermsPage() {

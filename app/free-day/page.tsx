@@ -4,9 +4,10 @@ import Footer from "@/components/Footer";
 import FreeDayForm from "@/components/FreeDayForm";
 
 export const metadata: Metadata = {
-  title: "Try a Free Day | FUEL Coworking",
+  title: { absolute: "Free Coworking Day Pass in Spokane | FUEL Coworking" },
   description:
-    "Spend a full day working from FUEL on us. Get 24 hours of access to our downtown Spokane coworking space — no commitment, no card required.",
+    "Try coworking in downtown Spokane free for a day. Get 24 hours of access to FUEL's hot desks, Wi-Fi, coffee and community, with no commitment and no card required.",
+  alternates: { canonical: "/free-day" },
 };
 
 const perks = [
