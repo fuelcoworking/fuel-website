@@ -13,6 +13,8 @@ export const BUSINESS = {
   description:
     "FUEL Coworking is a community-first coworking space in downtown Spokane, WA, built for startups, founders, entrepreneurs, freelancers and remote workers. Hot desks, dedicated desks, private offices, meeting space and events.",
   email: "info@fuelcoworking.com",
+  phone: "(509) 459-5513",
+  phoneE164: "+15094595513",
   streetAddress: "809 W Main Ave, Suite 212",
   city: "Spokane",
   region: "WA",

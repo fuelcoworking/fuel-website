@@ -83,6 +83,10 @@ export default function Footer() {
           <br />
           {HOURS.map((h) => h.label).join(" · ")}
           <br />
+          <a href={`tel:${BUSINESS.phoneE164}`} className="hover:text-cream">
+            {BUSINESS.phone}
+          </a>
+          {" · "}
           <a href={`mailto:${BUSINESS.email}`} className="hover:text-cream">
             {BUSINESS.email}
           </a>

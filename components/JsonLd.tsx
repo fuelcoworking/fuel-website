@@ -26,6 +26,7 @@ export function localBusinessSchema() {
     description: BUSINESS.description,
     url: SITE_URL,
     email: BUSINESS.email,
+    telephone: BUSINESS.phoneE164,
     image: absoluteUrl("/images/hero.jpg"),
     logo: absoluteUrl("/images/fuel-logo.png"),
     priceRange: "$100 to $800 per month",
