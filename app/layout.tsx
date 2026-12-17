@@ -42,6 +42,7 @@ export const metadata: Metadata = {
     images: ["/images/hero.jpg"],
   },
   robots: { index: true, follow: true },
+  verification: { google: "tBZCHkSgp3Tf5Jkntyroak1Y4o7d3RjFXeHz__BSqlg" },
 };
 
 export default function RootLayout({
