@@ -27,6 +27,10 @@ const details = [
     value: "Monday – Friday · 8:00 AM – 6:00 PM\nSaturday · 9:00 AM – 2:00 PM",
   },
   {
+    label: "Phone",
+    value: "(509) 459-5513",
+  },
+  {
     label: "Parking",
     value: "Street and garage parking nearby in downtown Spokane.",
   },
