@@ -30,6 +30,8 @@ export const headerNavLinks: FooterLink[] = [
 
 export const footerNavColumnOne: FooterLink[] = [
   { href: "/#workspaces", label: "Memberships" },
+  { href: "/startup-coworking-spokane", label: "For startups" },
+  { href: "/private-offices-spokane", label: "Private offices" },
   { href: "/#location", label: "Location" },
   { href: EVENTBRITE_URL, label: "Events", external: true },
   { href: "/mission", label: "Our mission" },
