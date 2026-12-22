@@ -32,8 +32,7 @@ export const BUSINESS = {
 };
 
 export const HOURS = [
-  { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "08:00", closes: "18:00", label: "Monday to Friday, 8:00 AM to 6:00 PM" },
-  { days: ["Saturday"], opens: "09:00", closes: "14:00", label: "Saturday, 9:00 AM to 2:00 PM" },
+  { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "05:30", closes: "23:00", label: "Open 7 days, 5:30 AM to 11:00 PM" },
 ];
 
 export const MEMBERSHIPS = [
@@ -62,7 +61,7 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What are FUEL Coworking's hours?",
-    a: "FUEL is open Monday to Friday from 8:00 AM to 6:00 PM and Saturday from 9:00 AM to 2:00 PM.",
+    a: "FUEL is open 7 days a week, Monday to Sunday, from 5:30 AM to 11:00 PM.",
   },
   {
     q: "Is there parking near FUEL?",

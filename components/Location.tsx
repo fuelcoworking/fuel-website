@@ -24,7 +24,7 @@ const details = [
   },
   {
     label: "Hours",
-    value: "Monday – Friday · 8:00 AM – 6:00 PM\nSaturday · 9:00 AM – 2:00 PM",
+    value: "Monday to Sunday · 5:30 AM to 11:00 PM",
   },
   {
     label: "Phone",
