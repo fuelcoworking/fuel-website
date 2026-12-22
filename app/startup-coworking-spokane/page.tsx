@@ -43,7 +43,7 @@ export default function Page() {
         "Fast Wi-Fi, coffee and meeting nooks",
         "Startup, founder and community events",
         "Room to grow without signing a traditional lease",
-        "Open Monday to Friday 8 to 6, Saturday 9 to 2",
+        "Open 7 days a week, 5:30 AM to 11:00 PM",
       ]}
       ctaLabel="Ask about membership"
       ctaHref="/#contact"
