@@ -64,3 +64,36 @@ export async function createAirtableRecord(
     return { ok: false, error: "Could not save your request." };
   }
 }
+
+
+/**
+ * Has this email already booked a free day? Returns null when Airtable isn't
+ * configured or can't be reached, so the caller can decide what to do.
+ */
+export async function emailHasFreeDay(email: string): Promise<boolean | null> {
+  const token = process.env.AIRTABLE_TOKEN;
+  const baseId = process.env.AIRTABLE_BASE_ID;
+  const table = process.env.AIRTABLE_TABLE_NAME ?? "Free Day Trials";
+  if (!token || !baseId) return null;
+
+  const safe = email.trim().toLowerCase().replace(/'/g, "\\'");
+  const formula = `LOWER(TRIM({Email}))='${safe}'`;
+  const url =
+    `https://api.airtable.com/v0/${baseId}/${encodeURIComponent(table)}` +
+    `?maxRecords=1&fields%5B%5D=Email&filterByFormula=${encodeURIComponent(formula)}`;
+  try {
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      console.error("Airtable lookup error:", res.status, await res.text());
+      return null;
+    }
+    const data = (await res.json()) as { records: unknown[] };
+    return data.records.length > 0;
+  } catch (err) {
+    console.error("Airtable lookup failed:", err);
+    return null;
+  }
+}

@@ -1,6 +1,6 @@
 "use server";
 
-import { createAirtableRecord } from "@/lib/airtable";
+import { createAirtableRecord, emailHasFreeDay } from "@/lib/airtable";
 import { resend } from "@/lib/resend";
 import { CONTACT_EMAIL } from "@/lib/site-links";
 import {
@@ -42,6 +42,15 @@ export async function submitFreeDay(
     return {
       success: false,
       error: "Please pick a day between today and 30 days from now.",
+    };
+  }
+
+  // One free day per person: block emails that have already booked one.
+  if (await emailHasFreeDay(email)) {
+    return {
+      success: false,
+      error:
+        "It looks like this email has already used its free day. Want to come back? Reply to any of our emails or write to info@fuelcoworking.com and we'll help you pick a membership.",
     };
   }
 
