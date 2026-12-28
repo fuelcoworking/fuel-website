@@ -3,6 +3,16 @@
 import { createAirtableRecord } from "@/lib/airtable";
 import { resend } from "@/lib/resend";
 import { CONTACT_EMAIL } from "@/lib/site-links";
+import {
+  accessEmail,
+  accessEmailHour,
+  confirmationEmail,
+  escapeHtml,
+  formatLongDate,
+  isBookableDate,
+  localTimeToUtc,
+  visitInvite,
+} from "@/lib/free-day";
 
 export type FreeDayState = {
   success: boolean;
@@ -10,6 +20,9 @@ export type FreeDayState = {
   // When no email/Airtable backend is configured yet, we hand the visitor a
   // ready-to-send mailto link so their request still reaches us.
   mailto?: string | null;
+  // Shown on the success screen.
+  visitDate?: string | null;
+  automated?: boolean;
 };
 
 export async function submitFreeDay(
@@ -25,67 +38,121 @@ export async function submitFreeDay(
   if (!name || !email) {
     return { success: false, error: "Please add your name and email." };
   }
+  if (!preferredDate || !isBookableDate(preferredDate)) {
+    return {
+      success: false,
+      error: "Please pick a day between today and 30 days from now.",
+    };
+  }
 
-  // We consider the request submitted if at least one channel succeeds.
+  const firstName = name.split(/\s+/)[0];
+  const dayLabel = formatLongDate(preferredDate);
+  const joinUrl = process.env.PROXIMITY_FREE_DAY_JOIN_URL?.trim();
+  const from = process.env.CONTACT_EMAIL_FROM ?? "FUEL <onboarding@resend.dev>";
+
   let delivered = false;
+  let automated = false;
+  let accessNote = "Not scheduled: send this visitor their Proximity access by hand.";
 
-  // 1) Email staff so they can issue the 24-hour Proximity pass on arrival.
-  //    This is the primary channel and works with no extra setup.
   if (resend) {
-    const from =
-      process.env.CONTACT_EMAIL_FROM ?? "FUEL <onboarding@resend.dev>";
+    // 1) Visitor: instant confirmation with a calendar invite.
+    try {
+      const confirm = confirmationEmail({
+        firstName,
+        isoDate: preferredDate,
+        automated: Boolean(joinUrl),
+      });
+      const { error } = await resend.emails.send({
+        from,
+        to: email,
+        replyTo: CONTACT_EMAIL,
+        subject: confirm.subject,
+        html: confirm.html,
+        attachments: [
+          {
+            filename: "fuel-free-day.ics",
+            content: Buffer.from(visitInvite(preferredDate)).toString("base64"),
+          },
+        ],
+      });
+      if (error) console.error("Free-day confirmation email failed:", error);
+    } catch (err) {
+      console.error("Free-day confirmation email failed:", err);
+    }
+
+    // 2) Visitor: access email on the morning of their visit.
+    if (joinUrl) {
+      try {
+        const sendAt = localTimeToUtc(preferredDate, accessEmailHour());
+        const access = accessEmail({ firstName, isoDate: preferredDate, joinUrl });
+        const { error } = await resend.emails.send({
+          from,
+          to: email,
+          replyTo: CONTACT_EMAIL,
+          subject: access.subject,
+          html: access.html,
+          // If the morning has already passed (same-day booking), send now.
+          ...(sendAt.getTime() > Date.now() + 60_000
+            ? { scheduledAt: sendAt.toISOString() }
+            : {}),
+        });
+        if (error) {
+          console.error("Free-day access email failed:", error);
+        } else {
+          automated = true;
+          accessNote = `Access email scheduled for ${dayLabel} at ${accessEmailHour()}:00 AM. Nothing to do unless they reply.`;
+        }
+      } catch (err) {
+        console.error("Free-day access email failed:", err);
+      }
+    }
+
+    // 3) Staff notification.
     try {
       const { error } = await resend.emails.send({
         from,
         to: CONTACT_EMAIL,
         replyTo: email,
-        subject: `Free day trial request from ${name}`,
+        subject: `Free day booked: ${name}, ${dayLabel}`,
         html: `
-          <h2>New free-day trial request</h2>
-          <p>Issue a 24-hour Proximity guest pass for this visitor on arrival.</p>
+          <h2>New free-day trial</h2>
+          <p><strong>${escapeHtml(accessNote)}</strong></p>
           <p><strong>Name:</strong> ${escapeHtml(name)}</p>
           <p><strong>Email:</strong> ${escapeHtml(email)}</p>
-          <p><strong>Company / team:</strong> ${
-            company ? escapeHtml(company) : "—"
-          }</p>
-          <p><strong>Preferred day:</strong> ${
-            preferredDate ? escapeHtml(preferredDate) : "—"
-          }</p>
-          <p><strong>Notes:</strong> ${notes ? escapeHtml(notes) : "—"}</p>
+          <p><strong>Company / team:</strong> ${company ? escapeHtml(company) : "(none)"}</p>
+          <p><strong>Day:</strong> ${escapeHtml(dayLabel)}</p>
+          <p><strong>Notes:</strong> ${notes ? escapeHtml(notes) : "(none)"}</p>
         `,
       });
-      if (error) console.error("Free-day notification email failed:", error);
+      if (error) console.error("Free-day staff email failed:", error);
       else delivered = true;
     } catch (err) {
-      console.error("Free-day notification email failed:", err);
+      console.error("Free-day staff email failed:", err);
     }
   }
 
-  // 2) Also log it in Airtable — but only once it's configured. Until then this
-  //    is skipped silently so the email above is enough to go live.
+  // 4) Log it in Airtable when configured.
   if (process.env.AIRTABLE_TOKEN && process.env.AIRTABLE_BASE_ID) {
     const saved = await createAirtableRecord({
       Name: name,
       Email: email,
       Company: company || null,
-      "Preferred Date": preferredDate || null,
+      "Preferred Date": preferredDate,
       Notes: notes || null,
-      Status: "New",
-      Source: "Website — Try a free day",
+      Status: automated ? "Scheduled" : "New",
+      Source: "Website (Try a free day)",
     });
     if (saved.ok) delivered = true;
     else console.error("Free-day Airtable write failed:", saved.error);
   }
 
-  // Nothing is wired up yet — give the visitor a pre-filled email to send so
-  // their request still reaches the team. (Disappears once Resend is configured.)
   if (!delivered) {
     const body = [
       `Name: ${name}`,
       `Email: ${email}`,
-      `Company: ${company || "—"}`,
-      `Preferred day: ${preferredDate || "—"}`,
-      `Notes: ${notes || "—"}`,
+      `Company: ${company || "(none)"}`,
+      `Preferred day: ${dayLabel}`,
+      `Notes: ${notes || "(none)"}`,
     ].join("\n");
     const mailto =
       `mailto:${CONTACT_EMAIL}` +
@@ -94,13 +161,5 @@ export async function submitFreeDay(
     return { success: false, error: null, mailto };
   }
 
-  return { success: true, error: null, mailto: null };
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+  return { success: true, error: null, mailto: null, visitDate: dayLabel, automated };
 }
