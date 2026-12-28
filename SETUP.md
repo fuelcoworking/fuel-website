@@ -34,6 +34,31 @@ email. Setting up Resend makes submissions arrive automatically at
 
 ---
 
+## Free-day trials: automatic confirmation + day-of access
+
+Once Resend (step 1) is set up with a **verified domain**, every free-day signup:
+1. gets an instant confirmation email with a calendar invite,
+2. gets an access email at 7:00 AM Pacific on the day they picked, with a link to
+   create their Proximity account on a $0, 1-day "Free Day Trial" membership,
+3. sends staff a notice that says whether anything needs doing (normally nothing).
+
+Setup:
+1. In Proximity: **Manage Members → Memberships → Create**. Name it `Free Day Trial`,
+   price `$0`, length `1 day`, hidden from the public list, with the access/door
+   schedule a day visitor should have. Save, scroll to **Join Link**, copy it.
+2. In Vercel, add:
+   | Variable | Value |
+   |---|---|
+   | `PROXIMITY_FREE_DAY_JOIN_URL` | the Join Link from step 1 |
+   | `FREE_DAY_ACCESS_EMAIL_HOUR` | *optional, default `7` (local hour to send)* |
+3. Redeploy, then book a free day for yourself to test.
+
+Visitors can pick any day from today to 30 days out (Resend's scheduling limit).
+Without `PROXIMITY_FREE_DAY_JOIN_URL`, visitors still get the confirmation and staff
+are told to send access by hand.
+
+---
+
 ## 2. Member Login button → your Proximity portal
 
 The button currently defaults to `https://app.proximity.space`. Point it at your

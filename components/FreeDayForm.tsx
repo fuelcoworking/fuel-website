@@ -2,6 +2,7 @@
 
 import { useFormState, useFormStatus } from "react-dom";
 import { submitFreeDay, type FreeDayState } from "@/app/actions/free-day";
+import { addDays, MAX_DAYS_AHEAD, todayLocal } from "@/lib/free-day";
 
 const initialState: FreeDayState = { success: false, error: null };
 
@@ -28,17 +29,20 @@ function SubmitButton() {
 
 export default function FreeDayForm() {
   const [state, formAction] = useFormState(submitFreeDay, initialState);
+  const minDate = todayLocal();
+  const maxDate = addDays(minDate, MAX_DAYS_AHEAD);
 
   if (state.success) {
     return (
       <div className="rounded-xl border border-primary/20 bg-white p-6 lg:p-8">
         <p className="font-display text-xl font-bold text-dark">
-          You&apos;re on the list — see you soon.
+          You&apos;re confirmed{state.visitDate ? ` for ${state.visitDate}` : ""}.
         </p>
         <p className="font-body mt-3 text-[15px] leading-relaxed text-dark/75 md:text-base">
-          We&apos;ll reach out to confirm your visit. When you arrive at FUEL,
-          check in at the front desk and we&apos;ll set you up with 24 hours of
-          full access to try the space. Your next idea takes off from here.
+          {state.automated
+            ? "Check your inbox for a confirmation and calendar invite. On the morning of your visit, we'll email you a link to set up your access for the day."
+            : "Check your inbox for a confirmation. Our team will email your access details before your visit."}{" "}
+          Your next idea takes off from here.
         </p>
       </div>
     );
@@ -116,12 +120,16 @@ export default function FreeDayForm() {
         </div>
         <div>
           <label htmlFor="preferredDate" className={labelClass}>
-            Preferred day
+            Day you&apos;ll visit *
           </label>
           <input
             id="preferredDate"
             name="preferredDate"
             type="date"
+            required
+            min={minDate}
+            max={maxDate}
+            suppressHydrationWarning
             className={fieldClass}
           />
         </div>
