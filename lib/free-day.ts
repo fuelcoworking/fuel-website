@@ -7,6 +7,9 @@
 //                                an automatic access email on the morning of
 //                                their visit. When unset, staff send access by hand.
 //   FREE_DAY_ACCESS_EMAIL_HOUR   Local hour (0-23) the access email goes out. Default 7.
+//   FREE_DAY_GUEST_WIFI_NAME     Guest network name for day-pass visitors. Default "Fuel_Guest".
+//   FREE_DAY_GUEST_WIFI_PASSWORD Guest network password. Kept out of the code because this
+//                                repo is public. Without it the email says to ask at the front.
 
 import { BUSINESS, HOURS, SITE_URL } from "@/lib/site-config";
 
@@ -65,6 +68,15 @@ export function formatLongDate(isoDate: string): string {
   }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 
+/** Guest Wi-Fi line for day-pass visitors (members use the main network). */
+export function guestWifiHtml(): string {
+  const name = process.env.FREE_DAY_GUEST_WIFI_NAME?.trim() || "Fuel_Guest";
+  const pass = process.env.FREE_DAY_GUEST_WIFI_PASSWORD?.trim();
+  return pass
+    ? `<strong>Wi-Fi:</strong> network <strong>${escapeHtml(name)}</strong>, password <strong>${escapeHtml(pass)}</strong>`
+    : `<strong>Wi-Fi:</strong> connect to <strong>${escapeHtml(name)}</strong>; ask anyone at FUEL for the password`;
+}
+
 export function accessEmailHour(): number {
   const h = Number(process.env.FREE_DAY_ACCESS_EMAIL_HOUR ?? 7);
   return Number.isInteger(h) && h >= 0 && h <= 23 ? h : 7;
@@ -92,7 +104,7 @@ export function confirmationEmail(opts: {
 }): { subject: string; html: string } {
   const day = formatLongDate(opts.isoDate);
   const accessLine = opts.automated
-    ? `<p>On the morning of your visit (around ${accessEmailHour()}:00 AM) we'll email you a link to create your FUEL access account in Proximity. That account works for <strong>${escapeHtml(day)} only</strong>, and once it's set up you'll get our welcome email with Wi-Fi details.</p>`
+    ? `<p>On the morning of your visit (around ${accessEmailHour()}:00 AM) we'll email you a link to create your FUEL access account in Proximity. That account works for <strong>${escapeHtml(day)} only</strong>. The same email has the guest Wi-Fi details.</p>`
     : `<p>Our team will email you your access details before your visit.</p>`;
   return {
     subject: `You're confirmed: free day at FUEL on ${day}`,
@@ -122,9 +134,10 @@ export function accessEmail(opts: {
       <ol>
         <li><a href="${escapeHtml(opts.joinUrl)}" style="color:#d4552b;font-weight:bold">Create your FUEL access account</a> in Proximity, our member system. It takes about two minutes.</li>
         <li>Your free day pass is active for <strong>${escapeHtml(day)} only</strong>, and it ends automatically.</li>
-        <li>Watch for our welcome email right after you sign up. It has the Wi-Fi details and everything else you need.</li>
+        <li>Hop on our guest Wi-Fi when you arrive (details below).</li>
       </ol>
-      <p><strong>Where:</strong> ${escapeHtml(address)}<br>
+      <p>${guestWifiHtml()}<br>
+      <strong>Where:</strong> ${escapeHtml(address)}<br>
       <strong>Hours:</strong> ${escapeHtml(hoursText)}</p>
       <p>Trouble with the link? Reply to this email or call ${escapeHtml(BUSINESS.phone)}.</p>
       <p>Enjoy the day,<br>The FUEL team</p>`),

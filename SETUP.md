@@ -51,6 +51,8 @@ Setup:
    |---|---|
    | `PROXIMITY_FREE_DAY_JOIN_URL` | the Join Link from step 1 |
    | `FREE_DAY_ACCESS_EMAIL_HOUR` | *optional, default `7` (local hour to send)* |
+   | `FREE_DAY_GUEST_WIFI_NAME` | *optional, default `Fuel_Guest`* |
+   | `FREE_DAY_GUEST_WIFI_PASSWORD` | the FUEL Guest Wi-Fi password (day-pass visitors only; members use the main network) |
 3. Redeploy, then book a free day for yourself to test.
 
 Visitors can pick any day from today to 30 days out (Resend's scheduling limit).
